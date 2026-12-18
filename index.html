@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; form-action 'none'; base-uri 'none'">
+  <title>Đăng nhập thử · WebView</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="callback.js"></script>
+  <script defer src="script.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <svg width="42" height="42" viewBox="0 0 42 42" fill="none" aria-hidden="true">
+        <rect width="42" height="42" rx="13" fill="#144d44"/>
+        <g stroke="#bcf598" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="m15 15-6 6 6 6m12-12 6 6-6 6M23 12l-4 18"/>
+        </g>
+      </svg>
+      WebView <span>DEMO</span>
+    </header>
+    <h1>Đăng nhập thử</h1>
+    <p>Dùng tài khoản mẫu bên dưới. Đừng nhập thông tin đăng nhập thật.</p>
+    <noscript>Bật JavaScript để chạy bản thử nghiệm.</noscript>
+    <form autocomplete="off">
+      <label for="user">Tên đăng nhập</label>
+      <input id="user" required value="demo" autocapitalize="none" spellcheck="false">
+      <label for="pass">Mật khẩu</label>
+      <div class="password">
+        <input id="pass" type="password" required value="demo1234" autocomplete="new-password">
+        <button type="button" id="show" aria-controls="pass">Hiện</button>
+      </div>
+      <button id="submit" type="submit" disabled>Đăng nhập <span aria-hidden="true">→</span></button>
+      <details>
+        <summary>Tùy chọn kiểm thử</summary>
+        <label for="code">Mã trả về khi thành công</label>
+        <input id="code" value="MOCK_CODE_123456" maxlength="256" spellcheck="false" autocapitalize="none">
+        <div class="actions">
+          <button type="button" id="fail">Giả lập lỗi</button>
+          <button type="button" id="cancel">Hủy đăng nhập</button>
+        </div>
+      </details>
+    </form>
+    <footer aria-live="polite">
+      <strong id="status">Đang kiểm tra callback…</strong>
+      <code id="target"></code>
+    </footer>
+  </main>
+</body>
+</html>
