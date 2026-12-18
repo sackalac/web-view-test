@@ -13,8 +13,9 @@ show.addEventListener("click", () => {
 });
 
 function setup(request) {
-  statusLabel.textContent = request.preview ? "Xem trước · Không chuyển trang" : "Chuyển về ứng dụng";
+  statusLabel.textContent = request.preview ? "Xem trước · Không chuyển trang" : "Kiểm tra địa chỉ trước khi tiếp tục";
   target.textContent = request.uri;
+  if (!request.preview) form.before(statusLabel.parentElement);
 
   function finish(outcome) {
     const url = buildCallback(request, outcome, document.getElementById("code").value);

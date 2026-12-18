@@ -1,20 +1,32 @@
 "use strict";
 
-// Only send results to known application callbacks.
-const allowedCallbacks = ["myapp://callback", "http://127.0.0.1/"];
-
 function readRequest(search) {
   const params = new URLSearchParams(search);
-  const preview = !params.has("redirect_uri");
-  const uri = preview ? allowedCallbacks[0] : params.get("redirect_uri");
-  if (params.getAll("redirect_uri").length > 1 || !allowedCallbacks.includes(uri)) {
-    throw new Error("redirect_uri không nằm trong danh sách cho phép.");
+  const callbacks = params.getAll("redirect_uri");
+  if (callbacks.length > 1) throw new Error("Chỉ truyền một redirect_uri.");
+
+  const preview = callbacks.length === 0;
+  let url;
+  try {
+    url = new URL(preview ? "myapp://callback" : callbacks[0]);
+  } catch {
+    throw new Error("redirect_uri cần là URL đầy đủ, ví dụ https://example.org/callback hoặc myapp://callback.");
   }
-  return { uri, preview, state: params.get("state") };
+
+  // Accept arbitrary web hosts and app schemes, excluding executable and local resources.
+  const blocked = ["javascript:", "vbscript:", "file:", "data:", "blob:", "about:",
+    "content:", "intent:", "filesystem:", "chrome:", "resource:", "view-source:"];
+  if (blocked.includes(url.protocol) || url.username || url.password ||
+      !url.href.slice(url.protocol.length).startsWith("/")) {
+    throw new Error("redirect_uri cần là URL HTTP, HTTPS hoặc deep link dạng myapp://callback hay myapp:/callback.");
+  }
+  return { uri: url.href, preview, state: params.get("state") };
 }
 
 function buildCallback(request, outcome, code) {
   const url = new URL(request.uri);
+  url.searchParams.delete("code");
+  url.searchParams.delete("error");
   if (outcome === "success") {
     url.searchParams.set("code", code.trim() || "MOCK_CODE_123456");
   } else {

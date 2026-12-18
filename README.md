@@ -12,7 +12,20 @@ Trang đăng nhập giả lập chạy hoàn toàn trong trình duyệt. Dùng d
 
 Trỏ WebView tới URL gốc ở trên, thêm `redirect_uri` đã mã hóa bằng `encodeURIComponent`. Nếu truyền `state`, trang sẽ trả lại giá trị đó trong callback. Chỉ dùng dữ liệu thử vì URL có thể xuất hiện trong lịch sử trình duyệt.
 
-WebView cần bắt điều hướng đến callback và đọc query trước khi tải trang đích. Nếu mở ngoài app, deep link cần ứng dụng đã đăng ký scheme và loopback cần dịch vụ trên chính thiết bị. Để thêm callback, sửa `allowedCallbacks` trong [callback.js](callback.js) với URI chính xác, gồm cả dấu / nếu có. Chỉ thêm địa chỉ do bạn kiểm soát.
+WebView cần bắt điều hướng đến callback và đọc query trước khi tải trang đích. Nếu mở ngoài app, deep link cần ứng dụng đã đăng ký scheme và loopback cần dịch vụ trên chính thiết bị.
+
+Có thể dùng mọi tên miền, cổng, đường dẫn HTTP/HTTPS hoặc deep link dạng `myapp://callback` và `com.example.app:/oauth` mà không cần đăng ký trước trên trang này. Kiểm tra địa chỉ hiển thị trước khi bấm nút. Trang từ chối URI tương đối, URI chứa thông tin đăng nhập, các scheme như `javascript:`, `file:`, `data:` và tham số `redirect_uri` lặp lại.
+
+Ví dụ tạo URL khi callback có sẵn query và fragment:
+
+```js
+const page = new URL("https://sackalac.github.io/web-view-test/");
+page.searchParams.set("redirect_uri", "https://example.org/cb?lang=vi&mode=test#done");
+page.searchParams.set("state", "demo");
+console.log(page.href);
+```
+
+Trang giữ các tham số hiện có và fragment, thay thế `code` hoặc `error` cũ bằng kết quả mới.
 
 Nhấn **Đăng nhập** với hai ô bất kỳ đã điền để trả về `code`. Mở **Tùy chọn kiểm thử** để đổi mã, giả lập lỗi (`error=server_error`) hoặc hủy (`error=access_denied`). Trang tĩnh không cung cấp API POST hay chức năng gia hạn token.
 
